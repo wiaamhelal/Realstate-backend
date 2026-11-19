@@ -14,7 +14,7 @@ const allowedPropertyTypes = [
 
 const allowedPurposes = ["sale", "rent"];
 
-const allowedStatuses = ["available", "sold", "rented", "pending"];
+// const allowedStatuses = ["available", "sold", "rented", "pending"];
 
 const allowedSortOptions = [
   "newest",
@@ -97,7 +97,6 @@ const getProperties = async (req, res) => {
       minArea,
       maxArea,
 
-      status,
       featured,
       amenities,
 
@@ -121,12 +120,12 @@ const getProperties = async (req, res) => {
       });
     }
 
-    if (status && !allowedStatuses.includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid property status.",
-      });
-    }
+    // if (status && !allowedStatuses.includes(status)) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     message: "Invalid property status.",
+    //   });
+    // }
 
     if (!allowedSortOptions.includes(sort)) {
       return res.status(400).json({
@@ -216,20 +215,36 @@ const getProperties = async (req, res) => {
     // BUILD FILTER
     // ==========================
 
-    const filter = {};
+    // const filter = {};
+    const filter = {
+      status: "available",
+      approved: true,
+    };
 
     // ==========================
     // PRICE FILTER
     // ==========================
 
-    if (minPrice || maxPrice) {
+    // if (minPrice || maxPrice) {
+    //   filter.price = {};
+
+    //   if (minPrice) {
+    //     filter.price.$gte = Number(minPrice);
+    //   }
+
+    //   if (maxPrice) {
+    //     filter.price.$lte = Number(maxPrice);
+    //   }
+    // }
+
+    if (minPrice !== undefined || maxPrice !== undefined) {
       filter.price = {};
 
-      if (minPrice) {
+      if (minPrice !== undefined) {
         filter.price.$gte = Number(minPrice);
       }
 
-      if (maxPrice) {
+      if (maxPrice !== undefined) {
         filter.price.$lte = Number(maxPrice);
       }
     }
@@ -238,32 +253,54 @@ const getProperties = async (req, res) => {
     // AREA FILTER
     // ==========================
 
-    if (minArea || maxArea) {
+    // if (minArea || maxArea) {
+    //   filter.area = {};
+
+    //   if (minArea) {
+    //     filter.area.$gte = Number(minArea);
+    //   }
+
+    //   if (maxArea) {
+    //     filter.area.$lte = Number(maxArea);
+    //   }
+    // }
+
+    if (minArea !== undefined || maxArea !== undefined) {
       filter.area = {};
 
-      if (minArea) {
+      if (minArea !== undefined) {
         filter.area.$gte = Number(minArea);
       }
 
-      if (maxArea) {
+      if (maxArea !== undefined) {
         filter.area.$lte = Number(maxArea);
       }
     }
+
     // ==========================
     // BEDROOMS FILTER
     // ==========================
 
-    if (minBedrooms || maxBedrooms) {
-      filter.bedrooms = {};
+    // if (minBedrooms || maxBedrooms) {
+    //   filter.bedrooms = {};
 
-      if (minBedrooms) {
-        filter.bedrooms.$gte = Number(minBedrooms);
-      }
+    //   if (minBedrooms) {
+    //     filter.bedrooms.$gte = Number(minBedrooms);
+    //   }
 
-      if (maxBedrooms) {
-        filter.bedrooms.$lte = Number(maxBedrooms);
-      }
+    //   if (maxBedrooms) {
+    //     filter.bedrooms.$lte = Number(maxBedrooms);
+    //   }
+    // }
+
+    if (bedrooms !== undefined) {
+      filter.bedrooms = Number(bedrooms);
     }
+
+    if (bathrooms !== undefined) {
+      filter.bathrooms = Number(bathrooms);
+    }
+
     // ==========================
     // BATHROOMS FILTER
     // ==========================
@@ -319,9 +356,9 @@ const getProperties = async (req, res) => {
       filter.bathrooms = Number(bathrooms);
     }
 
-    if (status) {
-      filter.status = status;
-    }
+    // if (status) {
+    //   filter.status = status;
+    // }
 
     if (featured !== undefined) {
       filter.featured = featured === "true";
@@ -471,164 +508,6 @@ const getProperty = async (req, res) => {
 // ===============================
 // CREATE PROPERTY
 // ===============================
-
-// const createProperty = async (req, res) => {
-//   try {
-//     const {
-//       title,
-//       description,
-//       propertyType,
-//       purpose,
-//       price,
-//       currency,
-//       bedrooms,
-//       bathrooms,
-//       area,
-//       areaUnit,
-//       location,
-//       images,
-//       amenities,
-//       agent,
-//       status,
-//       featured,
-//     } = req.body;
-
-//     if (
-//       !title ||
-//       !description ||
-//       !propertyType ||
-//       !purpose ||
-//       price === undefined ||
-//       area === undefined ||
-//       !location?.city ||
-//       !location?.area ||
-//       !agent
-//     ) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Please provide all required property fields",
-//       });
-//     }
-
-//     if (!mongoose.Types.ObjectId.isValid(agent)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid agent ID",
-//       });
-//     }
-
-//     const property = await Property.create({
-//       title,
-//       description,
-//       propertyType,
-//       purpose,
-//       price,
-//       currency,
-//       bedrooms,
-//       bathrooms,
-//       area,
-//       areaUnit,
-//       location,
-//       images,
-//       amenities,
-//       agent,
-//       status,
-//       featured,
-//     });
-
-//     const populatedProperty = await property.populate(
-//       "agent",
-//       "firstName lastName email profileImage"
-//     );
-
-//     res.status(201).json({
-//       success: true,
-//       message: "Property created successfully",
-//       property: populatedProperty,
-//     });
-//   } catch (error) {
-//     res.status(500).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// };
-
-// const createProperty = async (req, res) => {
-//   try {
-//     console.log("Uploaded files:", req.files);
-//     const {
-//       title,
-//       description,
-//       propertyType,
-//       purpose,
-//       price,
-//       currency,
-//       bedrooms,
-//       bathrooms,
-//       area,
-//       areaUnit,
-//       location,
-//       images = [],
-//       amenities = [],
-//     } = req.body;
-
-//     // Validate required fields
-//     if (
-//       !title ||
-//       !description ||
-//       !propertyType ||
-//       !purpose ||
-//       price === undefined ||
-//       area === undefined ||
-//       !location?.city ||
-//       !location?.area
-//     ) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Please provide all required property fields",
-//       });
-//     }
-
-//     // Get agent from authenticated user
-//     const agent = req.user._id;
-
-//     // Create property
-//     const property = await Property.create({
-//       title,
-//       description,
-//       propertyType,
-//       purpose,
-//       price,
-//       currency,
-//       bedrooms,
-//       bathrooms,
-//       area,
-//       areaUnit,
-//       location,
-//       images,
-//       amenities,
-//       agent,
-//     });
-
-//     // Populate agent information
-//     const populatedProperty = await property.populate(
-//       "agent",
-//       "firstName lastName email profileImage"
-//     );
-
-//     return res.status(201).json({
-//       success: true,
-//       message: "Property created successfully",
-//       property: populatedProperty,
-//     });
-//   } catch (error) {
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// };
 
 const createProperty = async (req, res) => {
   try {

@@ -126,15 +126,14 @@ const propertySchema = new mongoose.Schema(
     status: {
       type: String,
       enum: ["available", "sold", "rented", "pending"],
-      default: "available",
-    },
-
-    featured: {
-      type: Boolean,
-      default: false,
+      default: "pending",
     },
 
     approved: {
+      type: Boolean,
+      default: false,
+    },
+    featured: {
       type: Boolean,
       default: false,
     },

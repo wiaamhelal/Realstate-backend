@@ -41,6 +41,18 @@ app.use(errorHandler);
 // Start server
 const PORT = process.env.PORT || 8000;
 
+import https from "https";
+
+setInterval(() => {
+  https
+    .get("https://realstate-backend-zxqd.onrender.com/api", (res) => {
+      console.log(`Status Code: ${res.statusCode}`);
+    })
+    .on("error", (err) => {
+      console.error(`Error: ${err.message}`);
+    });
+}, 600000); // Ping every 10 minutes
+
 app.listen(PORT, () => {
   console.log(`Real Estate API is running on port ${PORT}`);
 });
