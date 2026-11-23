@@ -153,6 +153,15 @@ const getFavorites = async (req, res) => {
 const checkFavorite = async (req, res) => {
   try {
     const { propertyId } = req.params;
+
+    // Verify authenticated user
+    if (!req.user || !req.user._id) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
     const userId = req.user._id;
 
     if (!mongoose.Types.ObjectId.isValid(propertyId)) {
@@ -167,12 +176,12 @@ const checkFavorite = async (req, res) => {
       property: propertyId,
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       isFavorite: Boolean(favorite),
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message,
     });

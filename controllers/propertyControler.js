@@ -466,6 +466,42 @@ const getProperties = async (req, res) => {
   }
 };
 
+const viewProperty = async (req, res) => {
+  try {
+    const property = await Property.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        status: "available",
+        approved: true,
+      },
+      {
+        $inc: { views: 1 },
+      },
+      {
+        new: true,
+      }
+    );
+
+    if (!property) {
+      return res.status(404).json({
+        success: false,
+        message: "Property not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      views: property.views,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Unable to update property views",
+      error: error.message,
+    });
+  }
+};
+
 // ===============================
 // GET SINGLE PROPERTY
 // ===============================
@@ -481,10 +517,16 @@ const getProperty = async (req, res) => {
       });
     }
 
-    const property = await Property.findById(id).populate(
-      "agent",
-      "firstName lastName email profileImage"
-    );
+    // const property = await Property.findById(id).populate(
+    //   "agent",
+    //   "firstName lastName email profileImage"
+    // );
+
+    const property = await Property.findOne({
+      _id: id,
+      status: "available",
+      approved: true,
+    }).populate("agent", "firstName lastName email profileImage");
 
     if (!property) {
       return res.status(404).json({
@@ -726,4 +768,5 @@ module.exports = {
   createProperty,
   updateProperty,
   deleteProperty,
+  viewProperty,
 };
