@@ -12,29 +12,10 @@ const {
   cloudinaryUploadMiddleware,
 } = require("../middlewares/cloudinaryUploadMiddleware");
 
-const { protect } = require("../middlewares/authMiddleware");
+// const { protect } = require("../middlewares/authMiddleware");
+const { protect, authorize } = require("../middlewares/authMiddleware");
 
 const router = express.Router();
-
-// Public routes
-// router.route("/").get(getProperties);
-// router.post("/:id/view", viewProperty);
-// router.route("/:id").get(getProperty);
-
-// router
-//   .route("/")
-//   .post(
-//     protect,
-//     uploadPropertyImages,
-//     cloudinaryUploadMiddleware,
-//     createProperty
-//   );
-// router
-//   .route("/:id")
-//   .patch(protect, updateProperty)
-//   .delete(protect, deleteProperty);
-
-// Public routes
 
 router.post("/:id/view", viewProperty);
 
@@ -51,9 +32,13 @@ router
     createProperty
   );
 
+// router
+//   .route("/:id")
+//   .patch(protect, updateProperty)
+//   .delete(protect, deleteProperty);
 router
   .route("/:id")
-  .patch(protect, updateProperty)
-  .delete(protect, deleteProperty);
+  .patch(protect, authorize("admin"), updateProperty)
+  .delete(protect, authorize("admin"), deleteProperty);
 
 module.exports = router;
