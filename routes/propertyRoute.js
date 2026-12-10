@@ -32,13 +32,15 @@ router
     createProperty
   );
 
-// router
-//   .route("/:id")
-//   .patch(protect, updateProperty)
-//   .delete(protect, deleteProperty);
 router
   .route("/:id")
-  .patch(protect, authorize("admin"), updateProperty)
+  .patch(
+    protect,
+    authorize("admin"),
+    uploadPropertyImages,
+    cloudinaryUploadMiddleware,
+    updateProperty
+  )
   .delete(protect, authorize("admin"), deleteProperty);
 
 module.exports = router;

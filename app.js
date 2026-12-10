@@ -8,7 +8,7 @@ import authRoutes from "./routes/authRoutes.js";
 import propertyRoutes from "./routes/propertyRoute.js";
 import favoriteRoutes from "./routes/favoriteRoute.js";
 import adminRoutes from "./routes/adminRoute.js";
-
+import agentRoutes from "./routes/agentRoute.js";
 const app = express();
 
 // Connect to MongoDB
@@ -28,6 +28,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
 app.use("/api/favorites", favoriteRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/agent", agentRoutes);
 
 // Error handling
 app.use(notFound);
