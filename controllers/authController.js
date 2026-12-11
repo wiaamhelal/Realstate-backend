@@ -161,7 +161,6 @@ export const login = async (req, res, next) => {
     const token = generateToken(user._id.toString());
 
     sendTokenCookie(res, token);
-
     return res.status(200).json({
       success: true,
       message: "Logged in successfully.",
