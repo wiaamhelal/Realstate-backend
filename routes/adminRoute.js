@@ -50,7 +50,11 @@ router.patch("/properties/:id/approve", approveProperty);
 router.patch("/properties/:id/featured", toggleFeaturedProperty);
 
 // router.delete("/properties/:id", deleteAdminProperty);
-
+router.delete("/properties/:id", (req, res) => {
+  res.status(403).json({
+    message: "Unauthorized , its a demo account",
+  });
+});
 // ===============================
 // USER MANAGEMENT
 // ===============================
