@@ -6,12 +6,23 @@ const COOKIE_NAME = "token";
 const TOKEN_DURATION = "7d";
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
-const cookieOptions = () => ({
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
-  path: "/",
-});
+// const cookieOptions = () => ({
+//   httpOnly: true,
+//   secure: process.env.NODE_ENV === "production",
+//   sameSite: "lax",
+//   path: "/",
+// });
+
+const cookieOptions = () => {
+  const isProduction = process.env.NODE_ENV === "production";
+
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+  };
+};
 
 const sendTokenCookie = (res, token) => {
   res.cookie(COOKIE_NAME, token, {
