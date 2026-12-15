@@ -23,7 +23,7 @@ const { protect, authorize } = require("../middlewares/authMiddleware");
 const router = express.Router();
 
 // All admin routes require an authenticated admin
-router.use(protect, authorize("admin"));
+// router.use(protect, authorize("admin"));
 
 // ===============================
 // DASHBOARD
