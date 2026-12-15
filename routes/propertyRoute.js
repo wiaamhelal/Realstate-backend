@@ -40,7 +40,7 @@ router
     uploadPropertyImages,
     cloudinaryUploadMiddleware,
     updateProperty
-  )
-  .delete(protect, authorize("admin"), deleteProperty);
+  );
+// .delete(protect, authorize("admin"), deleteProperty);
 
 module.exports = router;

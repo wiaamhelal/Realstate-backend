@@ -49,7 +49,7 @@ router.get("/properties/:id", getAdminProperty);
 router.patch("/properties/:id/approve", approveProperty);
 router.patch("/properties/:id/featured", toggleFeaturedProperty);
 
-router.delete("/properties/:id", deleteAdminProperty);
+// router.delete("/properties/:id", deleteAdminProperty);
 
 // ===============================
 // USER MANAGEMENT
