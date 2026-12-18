@@ -23,10 +23,19 @@ router.route("/").get(getProperties);
 router.route("/:id").get(getProperty);
 
 // Protected routes
+// router
+//   .route("/")
+//   .post(
+//     protect,
+//     uploadPropertyImages,
+//     cloudinaryUploadMiddleware,
+//     createProperty
+//   );
 router
   .route("/")
   .post(
     protect,
+    authorize("agent"),
     uploadPropertyImages,
     cloudinaryUploadMiddleware,
     createProperty

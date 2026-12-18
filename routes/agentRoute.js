@@ -7,7 +7,12 @@ const {
 } = require("../controllers/agentController");
 
 const { protect, authorize } = require("../middlewares/authMiddleware");
+const { uploadPropertyImages } = require("../middlewares/uploadMiddleware");
 
+const {
+  cloudinaryUploadMiddleware,
+} = require("../middlewares/cloudinaryUploadMiddleware");
+const { updateProperty } = require("../controllers/propertyControler");
 const router = express.Router();
 
 // All agent routes require an authenticated agent
@@ -24,6 +29,12 @@ router.get("/dashboard", getAgentDashboardStats);
 // ===============================
 
 router.get("/properties", getAgentProperties);
-router.get("/properties/:id", getAgentProperty);
 
+router.get("/properties/:id", getAgentProperty);
+router.patch(
+  "/properties/:id",
+  uploadPropertyImages,
+  cloudinaryUploadMiddleware,
+  updateProperty
+);
 module.exports = router;

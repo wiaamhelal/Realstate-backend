@@ -573,13 +573,6 @@ const createProperty = async (req, res) => {
     // Parse location from JSON string
     let location;
 
-    console.log("RAW LOCATION:", req.body.location);
-    console.log("LOCATION TYPE:", typeof req.body.location);
-    console.log("========== CREATE PROPERTY ==========");
-    console.log("BODY:", req.body);
-    console.log("FILES:", req.files);
-    console.log("UPLOADED IMAGES:", req.uploadedImages);
-
     try {
       location =
         typeof req.body.location === "string"
@@ -659,205 +652,6 @@ const createProperty = async (req, res) => {
 // UPDATE PROPERTY
 // ===============================
 
-// const updateProperty = async (req, res) => {
-//   const uploadedImages = req.uploadedImages || [];
-//   let savedToDatabase = false;
-
-//   const cleanupNewImages = async () => {
-//     const validImages = uploadedImages.filter((image) => image.publicId);
-
-//     return Promise.allSettled(
-//       validImages.map((image) =>
-//         cloudinary.uploader.destroy(image.publicId, {
-//           resource_type: "image",
-//           type: "upload",
-//           invalidate: true,
-//         })
-//       )
-//     );
-//   };
-
-//   try {
-//     const { id } = req.params;
-
-//     // Validate property ID
-//     if (!mongoose.Types.ObjectId.isValid(id)) {
-//       await cleanupNewImages();
-
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid property ID",
-//       });
-//     }
-
-//     const property = await Property.findById(id);
-
-//     if (!property) {
-//       await cleanupNewImages();
-
-//       return res.status(404).json({
-//         success: false,
-//         message: "Property not found",
-//       });
-//     }
-
-//     // Validate newly uploaded images
-//     if (uploadedImages.some((image) => !image.publicId)) {
-//       await cleanupNewImages();
-
-//       return res.status(400).json({
-//         success: false,
-//         message: "An uploaded image is missing its Cloudinary public ID.",
-//       });
-//     }
-
-//     const allowedFields = [
-//       "title",
-//       "description",
-//       "propertyType",
-//       "purpose",
-//       "price",
-//       "currency",
-//       "bedrooms",
-//       "bathrooms",
-//       "area",
-//       "areaUnit",
-//       "location",
-//       "amenities",
-//       "status",
-//       "featured",
-//       "approved",
-//     ];
-
-//     allowedFields.forEach((field) => {
-//       if (req.body[field] !== undefined) {
-//         property[field] = req.body[field];
-//       }
-//     });
-
-//     const oldImages = property.images || [];
-
-//     // Keep all existing images by default
-//     let keepImageIds = oldImages.map((image) => image.publicId).filter(Boolean);
-
-//     // Optional list of images to keep
-//     if (req.body.keepImageIds !== undefined) {
-//       let parsedIds = req.body.keepImageIds;
-
-//       if (typeof parsedIds === "string") {
-//         try {
-//           parsedIds = JSON.parse(parsedIds);
-//         } catch {
-//           await cleanupNewImages();
-
-//           return res.status(400).json({
-//             success: false,
-//             message: "keepImageIds must contain valid JSON.",
-//           });
-//         }
-//       }
-
-//       if (
-//         !Array.isArray(parsedIds) ||
-//         !parsedIds.every((item) => typeof item === "string")
-//       ) {
-//         await cleanupNewImages();
-
-//         return res.status(400).json({
-//           success: false,
-//           message: "keepImageIds must be an array of public IDs.",
-//         });
-//       }
-
-//       const existingIds = oldImages
-//         .map((image) => image.publicId)
-//         .filter(Boolean);
-
-//       const invalidIds = parsedIds.filter(
-//         (publicId) => !existingIds.includes(publicId)
-//       );
-
-//       if (invalidIds.length > 0) {
-//         await cleanupNewImages();
-
-//         return res.status(400).json({
-//           success: false,
-//           message: "One or more keepImageIds are invalid.",
-//         });
-//       }
-
-//       keepImageIds = parsedIds;
-//     }
-
-//     const keptImages = oldImages.filter((image) =>
-//       keepImageIds.includes(image.publicId)
-//     );
-
-//     const removedImages = oldImages.filter(
-//       (image) => !keepImageIds.includes(image.publicId)
-//     );
-
-//     // Do not remove old images without a Cloudinary public ID
-//     if (removedImages.some((image) => !image.publicId)) {
-//       await cleanupNewImages();
-
-//       return res.status(409).json({
-//         success: false,
-//         message: "Some existing images are missing Cloudinary public IDs.",
-//       });
-//     }
-
-//     // Keep selected old images and append new uploads
-//     property.images = [...keptImages, ...uploadedImages];
-
-//     // Save MongoDB first
-//     await property.save();
-//     savedToDatabase = true;
-
-//     // Delete removed images only after successful save
-//     const cleanupResults = await Promise.allSettled(
-//       removedImages.map((image) =>
-//         cloudinary.uploader.destroy(image.publicId, {
-//           resource_type: "image",
-//           type: "upload",
-//           invalidate: true,
-//         })
-//       )
-//     );
-
-//     const failedCleanup = cleanupResults.filter(
-//       (result) => result.status === "rejected"
-//     );
-
-//     const updatedProperty = await Property.findById(id).populate(
-//       "agent",
-//       "firstName lastName email profileImage"
-//     );
-
-//     return res.status(200).json({
-//       success: true,
-//       message: failedCleanup.length
-//         ? "Property updated, but some old images could not be deleted."
-//         : "Property updated successfully.",
-//       cleanupWarning: failedCleanup.length > 0,
-//       failedImageDeletions: failedCleanup.length,
-//       property: updatedProperty,
-//     });
-//   } catch (error) {
-//     console.error("UPDATE PROPERTY ERROR:", error);
-
-//     // Never delete new images after MongoDB has saved them
-//     if (!savedToDatabase) {
-//       await cleanupNewImages();
-//     }
-
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message || "Unable to update property.",
-//     });
-//   }
-// };
-
 const updateProperty = async (req, res) => {
   const uploadedImages = req.uploadedImages || [];
   let savedToDatabase = false;
@@ -899,17 +693,42 @@ const updateProperty = async (req, res) => {
         message: "Invalid property ID",
       });
     }
+    if (!["admin", "agent"].includes(req.user?.role)) {
+      await cleanupNewImages();
 
-    const property = await Property.findById(id);
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to update properties.",
+      });
+    }
+
+    const propertyQuery = { _id: id };
+
+    // Agents can only update their own properties
+    if (req.user.role === "agent") {
+      propertyQuery.agent = req.user._id;
+    }
+
+    const property = await Property.findOne(propertyQuery);
 
     if (!property) {
       await cleanupNewImages();
 
       return res.status(404).json({
         success: false,
-        message: "Property not found",
+        message: "Property not found.",
       });
     }
+    // const property = await Property.findOne(propertyQuery);
+
+    // if (!property) {
+    //   await cleanupNewImages();
+
+    //   return res.status(404).json({
+    //     success: false,
+    //     message: "Property not found",
+    //   });
+    // }
 
     // Validate newly uploaded images
     if (uploadedImages.some((image) => !image.publicId)) {
@@ -977,22 +796,50 @@ const updateProperty = async (req, res) => {
       });
     }
 
-    const allowedFields = [
-      "title",
-      "description",
-      "propertyType",
-      "purpose",
-      "price",
-      "currency",
-      "bedrooms",
-      "bathrooms",
-      "area",
-      "areaUnit",
-      "status",
-      "featured",
-      "approved",
-    ];
-
+    // const allowedFields = [
+    //   "title",
+    //   "description",
+    //   "propertyType",
+    //   "purpose",
+    //   "price",
+    //   "currency",
+    //   "bedrooms",
+    //   "bathrooms",
+    //   "area",
+    //   "areaUnit",
+    //   "status",
+    //   "featured",
+    //   "approved",
+    // ];
+    const allowedFields =
+      req.user.role === "admin"
+        ? [
+            "title",
+            "description",
+            "propertyType",
+            "purpose",
+            "price",
+            "currency",
+            "bedrooms",
+            "bathrooms",
+            "area",
+            "areaUnit",
+            "status",
+            "featured",
+            "approved",
+          ]
+        : [
+            "title",
+            "description",
+            "propertyType",
+            "purpose",
+            "price",
+            "currency",
+            "bedrooms",
+            "bathrooms",
+            "area",
+            "areaUnit",
+          ];
     // Update regular fields
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) {
