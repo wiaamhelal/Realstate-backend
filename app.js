@@ -47,7 +47,7 @@ setInterval(() => {
     .on("error", (err) => {
       console.error(`Error: ${err.message}`);
     });
-}, 600000); // Ping every 10 minutes
+}, 12 * 60 * 1000); // Ping every 20 minutes
 
 app.listen(PORT, () => {
   console.log(`Real Estate API is running on port ${PORT}`);
